@@ -4,6 +4,12 @@ A free, open source WordPress media player for video and audio, built on the ope
 
 By William Nicholas Gomes. Licensed GPL-3.0-or-later.
 
+## Built first for disabled people, and for children and young people with SEND
+
+That is not a slogan added afterwards; it is the order the features were built in. A deaf reader gets captions and a full transcript that follows the media. A blind reader gets audio description. A reader who finds sound hard to follow, or who reads more easily than they listen, can read along with a poem or a story instead of only hearing it. A reader who cannot use a mouse gets full keyboard control with focus they can see. A reader who needs to stop, rest and come back finds the player remembering where they left off, on their own device, with nothing about them sent anywhere. Nothing plays with sound until the reader chooses it.
+
+Mitro Player collects nothing, tracks nobody and phones nothing home. There are no forms inside the player, no email capture, no viewer analytics. It is a player, given freely.
+
 ## What it does
 
 Mitro Player gives a WordPress site a single, consistent player for:
@@ -13,6 +19,13 @@ Mitro Player gives a WordPress site a single, consistent player for:
 - Audio, for readings and audiobook samples, with optional caption tracks
 - Playlists of YouTube or Vimeo parts, switched without leaving the page
 - One accent colour, set once in Settings, applied to every player on the site
+- Presets: named looks saved in Settings, applied with `preset="Name"` and updated everywhere at once
+- Resume: the player remembers where a visitor stopped, stored only in the visitor's own browser, and remembers their volume, speed and caption preferences the same way
+- A sticky player that keeps a playing video in the corner while a reader scrolls, with a clear way to close it
+- A silent moving preview for self-hosted video that never plays sound until the reader chooses to watch, and stands still for readers who prefer reduced motion
+- Start times (`start="90"`), so a link can begin a reading at the exact poem or chapter
+- A closing panel shown when the media ends: one calm message and one link, set by the editor
+- Picture-in-picture, AirPlay and a download button for self-hosted files
 
 ## Accessibility
 
@@ -34,6 +47,7 @@ Upload the plugin zip in Plugins > Add New > Upload Plugin, then activate. Short
 [wng_player audio="https://example.com/sample.mp3"]
 [wng_player youtube="ID1" playlist="ID2,ID3"]
 [wng_player src="https://example.com/film.mp4" captions="https://example.com/captions.vtt" chapters="https://example.com/chapters.vtt" descriptions="https://example.com/descriptions.vtt" described="https://example.com/film-described.mp4"]
+[wng_player audio="https://example.com/poem.mp3" captions="https://example.com/poem.vtt" preset="Readings" resume="yes"]
 ```
 
 An example captions file that doubles as a transcript lives in `examples/demo-captions.vtt`, written for the short CC0 sample film at MDN (interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4), so the transcript panel can be tried in seconds.

@@ -1,7 +1,10 @@
 (function () {
   'use strict';
 
-  var CONTROLS = ['play-large', 'play', 'progress', 'current-time', 'duration', 'mute', 'volume', 'captions', 'settings', 'fullscreen'];
+  var CONTROLS_VIDEO = ['play-large', 'play', 'progress', 'current-time', 'duration', 'mute', 'volume', 'captions', 'settings', 'pip', 'airplay', 'fullscreen'];
+  var CONTROLS_VIDEO_DL = ['play-large', 'play', 'progress', 'current-time', 'duration', 'mute', 'volume', 'captions', 'settings', 'pip', 'airplay', 'download', 'fullscreen'];
+  var CONTROLS_AUDIO = ['play', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings'];
+  var PLYR_OPTS = { storage: { enabled: true, key: 'mitro-plyr' } };
 
   /* ---------- WebVTT parsing (captions, transcripts, chapters, descriptions) ---------- */
 
@@ -55,13 +58,34 @@
 
   /* ---------- Player construction ---------- */
 
+  function controlsFor(el) {
+    if (el.tagName === 'AUDIO') { return CONTROLS_AUDIO; }
+    if (el.tagName === 'VIDEO') { return CONTROLS_VIDEO_DL; }
+    return CONTROLS_VIDEO;
+  }
+
+  function identityFor(el, provider, id) {
+    if (provider && id) { return provider + ':' + id; }
+    if (el && (el.tagName === 'VIDEO' || el.tagName === 'AUDIO')) {
+      var srcEl = el.querySelector('source');
+      return 'file:' + (el.getAttribute('src') || (srcEl ? srcEl.getAttribute('src') : '') || '');
+    }
+    if (el && el.dataset) { return (el.dataset.plyrProvider || 'embed') + ':' + (el.dataset.plyrEmbedId || ''); }
+    return '';
+  }
+
   function initMedia(root, state) {
     root.querySelectorAll('.wng-media').forEach(function (el) {
       if (el.dataset.wngInit) { return; }
       el.dataset.wngInit = '1';
-      var player = new Plyr(el, { controls: CONTROLS, ratio: (root.dataset.ratio || '16:9').replace('/', ':') });
+      state.isAudio = el.tagName === 'AUDIO';
+      state.mediaKey = identityFor(el);
+      var opts = { controls: controlsFor(el), ratio: (root.dataset.ratio || '16:9').replace('/', ':') };
+      for (var k in PLYR_OPTS) { opts[k] = PLYR_OPTS[k]; }
+      var player = new Plyr(el, opts);
       state.player = player;
       bindPlayer(root, state);
+      setupPreview(root, state, el);
     });
   }
 
@@ -75,28 +99,82 @@
     div.setAttribute('data-plyr-provider', provider);
     div.setAttribute('data-plyr-embed-id', id);
     stage.appendChild(div);
-    var player = new Plyr(div, { controls: CONTROLS, autoplay: !!autoplay });
+    state.isAudio = false;
+    state.mediaKey = identityFor(null, provider, id);
+    state.restored = false;
+    var opts = { controls: CONTROLS_VIDEO, autoplay: !!autoplay };
+    for (var k in PLYR_OPTS) { opts[k] = PLYR_OPTS[k]; }
+    var player = new Plyr(div, opts);
     state.player = player;
     bindPlayer(root, state);
     return player;
   }
 
-  /* ---------- Accessibility features ---------- */
+  /* ---------- Position memory: stored only in the visitor's own browser ---------- */
+
+  function posKey(state) { return state.mediaKey ? 'mitro-pos:' + state.mediaKey : ''; }
+  function savePos(state) {
+    var key = posKey(state);
+    if (!key || !state.player) { return; }
+    try {
+      var t = state.player.currentTime;
+      if (t > 3 && state.player.duration && t < state.player.duration - 5) {
+        window.localStorage.setItem(key, String(Math.floor(t)));
+        state.lastSaved = t;
+      }
+    } catch (e) {}
+  }
+  function clearPos(state) {
+    var key = posKey(state);
+    if (!key) { return; }
+    try { window.localStorage.removeItem(key); } catch (e) {}
+  }
+  function readPos(state) {
+    var key = posKey(state);
+    if (!key) { return 0; }
+    try {
+      var v = parseFloat(window.localStorage.getItem(key));
+      return isNaN(v) ? 0 : v;
+    } catch (e) { return 0; }
+  }
+
+  /* ---------- Binding: ticks, resume, sticky, end card ---------- */
 
   function bindPlayer(root, state) {
     var player = state.player;
     if (!player) { return; }
     buildUi(root, state);
-    player.on('timeupdate', function () { onTick(root, state); });
-    player.on('pause', function () { stopSpeech(); });
-    player.on('ended', function () { stopSpeech(); });
-    player.on('seeked', function () { state.lastDesc = -1; });
-    player.on('ready', function () {
-      if (typeof state.pendingSeek === 'number') {
-        try { player.currentTime = state.pendingSeek; } catch (e) {}
-        state.pendingSeek = null;
+    state.restored = false;
+
+    var restore = function () {
+      if (state.restored) { return; }
+      state.restored = true;
+      var target = null;
+      if (typeof state.pendingSeek === 'number') { target = state.pendingSeek; state.pendingSeek = null; }
+      else if (state.startAt > 0) { target = state.startAt; }
+      else if (state.resumeOn) {
+        var saved = readPos(state);
+        if (saved > 3 && (!player.duration || saved < player.duration - 5)) { target = saved; }
       }
+      if (target !== null) { try { player.currentTime = target; } catch (e) {} }
+    };
+    player.on('ready', restore);
+    player.on('loadedmetadata', restore);
+
+    player.on('timeupdate', function () {
+      onTick(root, state);
+      if (state.resumeOn && Math.abs(player.currentTime - (state.lastSaved || 0)) > 5) { savePos(state); }
     });
+    player.on('pause', function () { stopSpeech(); if (state.resumeOn) { savePos(state); } });
+    player.on('ended', function () {
+      stopSpeech();
+      clearPos(state);
+      if (state.endcard) { state.endcard.hidden = false; }
+    });
+    player.on('seeked', function () { state.lastDesc = -1; });
+    player.on('play', function () { if (state.endcard) { state.endcard.hidden = true; } });
+
+    setupSticky(root, state);
   }
 
   function stopSpeech() {
@@ -147,6 +225,76 @@
     }
   }
 
+  /* ---------- Sticky: keep a playing video in view while the reader scrolls ---------- */
+
+  function setupSticky(root, state) {
+    if (root.getAttribute('data-sticky') !== 'yes' || state.isAudio || state.stickyOff || state.stickyWatching) { return; }
+    if (!('IntersectionObserver' in window)) { return; }
+    state.stickyWatching = true;
+    var player = state.player;
+    var container = (player.elements && player.elements.container) || root.querySelector('.plyr');
+    if (!container) { return; }
+    if (!state.unstickBtn) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'wng-unstick';
+      btn.textContent = 'Close';
+      btn.setAttribute('aria-label', 'Close the floating player');
+      btn.addEventListener('click', function () {
+        container.classList.remove('wng-stuck');
+        state.stickyOff = true;
+      });
+      container.appendChild(btn);
+      state.unstickBtn = btn;
+    }
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (state.stickyOff) { container.classList.remove('wng-stuck'); return; }
+        if (!entry.isIntersecting && state.player && !state.player.paused) {
+          container.classList.add('wng-stuck');
+        } else if (entry.isIntersecting) {
+          container.classList.remove('wng-stuck');
+        }
+      });
+    }, { threshold: 0.05 });
+    obs.observe(root);
+    state.stickyObserver = obs;
+  }
+
+  /* ---------- Silent preview for self-hosted video, until the reader chooses to watch ---------- */
+
+  function setupPreview(root, state, el) {
+    if (root.getAttribute('data-preview') !== 'yes' || el.tagName !== 'VIDEO') { return; }
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+    if (!('IntersectionObserver' in window)) { return; }
+    var player = state.player;
+    player.muted = true;
+    player.loop = true;
+    var engaged = false;
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (engaged) { return; }
+        if (entry.isIntersecting) {
+          var p = player.play();
+          if (p && p.catch) { p.catch(function () {}); }
+        } else { player.pause(); }
+      });
+    }, { threshold: 0.25 });
+    obs.observe(root);
+    root.addEventListener('pointerdown', function handler() {
+      engaged = true;
+      obs.disconnect();
+      root.removeEventListener('pointerdown', handler, true);
+      player.muted = false;
+      player.loop = false;
+      try { player.currentTime = 0; } catch (e) {}
+      var p = player.play();
+      if (p && p.catch) { p.catch(function () {}); }
+    }, true);
+  }
+
+  /* ---------- Accessibility tools and the closing panel ---------- */
+
   function makeButton(label, pressed) {
     var b = document.createElement('button');
     b.type = 'button';
@@ -163,9 +311,10 @@
     var chaptersUrl = root.getAttribute('data-chapters-file');
     var descUrl = root.getAttribute('data-descriptions');
     var describedUrl = root.getAttribute('data-described');
+    var endcardText = root.getAttribute('data-endcard-text');
     var mediaEl = root.querySelector('video.wng-media, audio.wng-media');
 
-    if (!transcriptUrl && !chaptersUrl && !descUrl && !(describedUrl && mediaEl)) { return; }
+    if (!transcriptUrl && !chaptersUrl && !descUrl && !(describedUrl && mediaEl) && !endcardText) { return; }
     state.uiBuilt = true;
 
     var toolbar = document.createElement('div');
@@ -325,6 +474,40 @@
       });
       toolbar.appendChild(sBtn);
     }
+
+    /* Closing panel: one calm message and one link, shown when the media ends */
+    if (endcardText) {
+      var card = document.createElement('div');
+      card.className = 'wng-endcard';
+      card.hidden = true;
+      card.setAttribute('role', 'region');
+      card.setAttribute('aria-label', 'End of the media');
+      var msg = document.createElement('p');
+      msg.className = 'wng-endcard-text';
+      msg.textContent = endcardText;
+      card.appendChild(msg);
+      var url = root.getAttribute('data-endcard-url');
+      var label = root.getAttribute('data-endcard-label');
+      if (url) {
+        var link = document.createElement('a');
+        link.className = 'wng-tool wng-endcard-link';
+        link.href = url;
+        link.textContent = label || 'Read more';
+        card.appendChild(link);
+      }
+      var again = makeButton('Watch again', false);
+      again.removeAttribute('aria-pressed');
+      again.addEventListener('click', function () {
+        card.hidden = true;
+        if (state.player) {
+          try { state.player.currentTime = 0; } catch (e) {}
+          state.player.play();
+        }
+      });
+      card.appendChild(again);
+      state.endcard = card;
+      root.appendChild(card);
+    }
   }
 
   function seekTo(root, state, seconds) {
@@ -341,7 +524,13 @@
   /* ---------- Wire up every player on the page ---------- */
 
   document.querySelectorAll('.wng-player').forEach(function (root) {
-    var state = { player: null, uiBuilt: false, tActive: -1, cActive: -1, lastDesc: -1, descOn: false, describedOn: false };
+    var state = {
+      player: null, uiBuilt: false, isAudio: false, mediaKey: '',
+      tActive: -1, cActive: -1, lastDesc: -1, lastSaved: 0,
+      descOn: false, describedOn: false, restored: false,
+      startAt: parseFloat(root.getAttribute('data-start')) || 0,
+      resumeOn: root.getAttribute('data-resume') === 'yes'
+    };
     initMedia(root, state);
 
     var facade = root.querySelector('.wng-facade');

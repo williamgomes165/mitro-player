@@ -1,15 +1,19 @@
 === Mitro Player ===
-Contributors: williamgomes
+Contributors: williamnicholasgomes
 Tags: video, audio, player, youtube, vimeo, accessibility
 Requires at least: 6.0
 Tested up to: 6.9
-Stable tag: 1.1.0
+Requires PHP: 7.4
+Tested up to: 6.9
+Stable tag: 1.2.0
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-A free, open source media player for video and audio, built on the open source Plyr engine (MIT).
+A free, open source media player for video and audio, built first for disabled people, and for children and young people with SEND. Captions, transcripts and audio description are the point, not an extra.
 
 == Description ==
+
+Mitro Player is built first for disabled people, and for children and young people with SEND. That is not a slogan added afterwards; it is the order the features were built in. A deaf reader gets captions and a full transcript that follows the media. A blind reader gets audio description. A reader who finds sound hard to follow, or who reads more easily than they listen, can read along with a poem or a story instead of only hearing it. A reader who cannot use a mouse gets full keyboard control with focus they can see. A reader who needs to stop, rest and come back finds the player remembering where they left off, on their own device, with nothing about them sent anywhere. Nothing plays with sound until the reader chooses it.
 
 Mitro Player gives a WordPress site a single, consistent player for:
 
@@ -28,6 +32,16 @@ Accessibility is designed in from the start:
 
 For YouTube and Vimeo embeds, supply a transcript or captions file of your own (transcript="...") and the transcript panel works with the embedded player too.
 
+New in 1.2.0, each piece designed to be calm and reader-led:
+
+* Presets: name a look once in Settings and apply it to any player with preset="Name"; changing the preset changes every player that uses it.
+* Resume: the player can remember where a visitor stopped and carry on from there. The position is stored only in the visitor's own browser. Mitro Player collects nothing, tracks nobody and phones nothing home.
+* A sticky player that keeps a playing video in the corner while a reader scrolls, with a clear way to close it.
+* A silent moving preview for self-hosted video, which never plays sound until the reader chooses to watch, and which stands still for readers who prefer reduced motion.
+* Start times (start="90"), so a link can begin a reading at the exact poem or chapter.
+* A closing panel shown when the media ends: one calm message and one link, set by the editor, never a form and never a demand.
+* Picture-in-picture, AirPlay and a download button for self-hosted files, so a reader can take a sample away and listen in their own way.
+
 == Installation ==
 
 Upload the plugin zip in Plugins, Add New, Upload Plugin, then activate. Use the [wng_player] shortcode:
@@ -38,8 +52,16 @@ Upload the plugin zip in Plugins, Add New, Upload Plugin, then activate. Use the
 [wng_player audio="https://example.com/sample.mp3"]
 [wng_player youtube="ID1" playlist="ID2,ID3"]
 [wng_player src="https://example.com/film.mp4" captions="https://example.com/captions.vtt" chapters="https://example.com/chapters.vtt" descriptions="https://example.com/descriptions.vtt" described="https://example.com/film-described.mp4"]
+[wng_player audio="https://example.com/poem.mp3" captions="https://example.com/poem.vtt" preset="Readings" resume="yes"]
 
 == Changelog ==
+
+= 1.2.0 =
+* Built first for disabled people, and for children and young people with SEND: the descriptions, the settings page and the feature order now say so and mean it.
+* Presets: named looks saved in Settings, applied with preset="Name", updated everywhere at once.
+* Resume playback, stored only in the visitor's own browser; playback preferences (volume, speed, captions) remembered the same way.
+* Sticky player, silent preview for self-hosted video (reduced-motion safe), start times, a calm closing panel with one editor-set link.
+* Picture-in-picture, AirPlay and download controls where the media allows them.
 
 = 1.1.0 =
 * Interactive transcript panel (from the captions file, or a dedicated transcript file), with follow-along highlighting and click-to-play lines.
