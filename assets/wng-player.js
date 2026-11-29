@@ -5,6 +5,8 @@
   var CONTROLS_VIDEO_DL = ['play-large', 'play', 'progress', 'current-time', 'duration', 'mute', 'volume', 'captions', 'settings', 'pip', 'airplay', 'download', 'fullscreen'];
   var CONTROLS_AUDIO = ['play', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings'];
   var PLYR_OPTS = { storage: { enabled: true, key: 'mitro-plyr' } };
+  var L10N = window.MitroPlayerL10n || {};
+  function tr(key, fallback) { return L10N[key] || fallback; }
 
   /* ---------- WebVTT parsing (captions, transcripts, chapters, descriptions) ---------- */
 
@@ -238,8 +240,8 @@
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'wng-unstick';
-      btn.textContent = 'Close';
-      btn.setAttribute('aria-label', 'Close the floating player');
+      btn.textContent = tr('close', 'Close');
+      btn.setAttribute('aria-label', tr('closeFloating', 'Close the floating player'));
       btn.addEventListener('click', function () {
         container.classList.remove('wng-stuck');
         state.stickyOff = true;
@@ -320,7 +322,7 @@
     var toolbar = document.createElement('div');
     toolbar.className = 'wng-toolbar';
     toolbar.setAttribute('role', 'group');
-    toolbar.setAttribute('aria-label', 'Accessibility tools');
+    toolbar.setAttribute('aria-label', tr('tools', 'Accessibility tools'));
     root.appendChild(toolbar);
 
     /* Transcript */
@@ -329,18 +331,18 @@
       panel.className = 'wng-transcript';
       panel.hidden = true;
       panel.setAttribute('role', 'region');
-      panel.setAttribute('aria-label', 'Transcript');
+      panel.setAttribute('aria-label', tr('transcript', 'Transcript'));
       var followWrap = document.createElement('label');
       followWrap.className = 'wng-follow';
       var follow = document.createElement('input');
       follow.type = 'checkbox';
       follow.checked = true;
       followWrap.appendChild(follow);
-      followWrap.appendChild(document.createTextNode(' Follow the playing media'));
+      followWrap.appendChild(document.createTextNode(' ' + tr('follow', 'Follow the playing media')));
       state.followBox = follow;
       state.tPanel = panel;
 
-      var tBtn = makeButton('Transcript', false);
+      var tBtn = makeButton(tr('transcript', 'Transcript'), false);
       tBtn.addEventListener('click', function () {
         var open = panel.hidden;
         panel.hidden = !open;
@@ -350,7 +352,7 @@
           panel.innerHTML = '';
           var loading = document.createElement('p');
           loading.className = 'wng-note';
-          loading.textContent = 'Loading the transcript...';
+          loading.textContent = tr('loadingTranscript', 'Loading the transcript...');
           panel.appendChild(loading);
           fetchCues(transcriptUrl).then(function (cues) {
             state.tLoading = false;
@@ -358,7 +360,7 @@
             if (!cues || !cues.length) {
               var fail = document.createElement('p');
               fail.className = 'wng-note';
-              fail.textContent = 'The transcript could not be loaded.';
+              fail.textContent = tr('transcriptFailed', 'The transcript could not be loaded.');
               panel.appendChild(fail);
               return;
             }
@@ -390,8 +392,8 @@
       cPanel.className = 'wng-chapters';
       cPanel.hidden = true;
       cPanel.setAttribute('role', 'region');
-      cPanel.setAttribute('aria-label', 'Chapters');
-      var cBtn = makeButton('Chapters', false);
+      cPanel.setAttribute('aria-label', tr('chapters', 'Chapters'));
+      var cBtn = makeButton(tr('chapters', 'Chapters'), false);
       cBtn.addEventListener('click', function () {
         var open = cPanel.hidden;
         cPanel.hidden = !open;
@@ -403,7 +405,7 @@
             if (!cues || !cues.length) {
               var fail = document.createElement('p');
               fail.className = 'wng-note';
-              fail.textContent = 'The chapter list could not be loaded.';
+              fail.textContent = tr('chaptersFailed', 'The chapter list could not be loaded.');
               cPanel.appendChild(fail);
               return;
             }
@@ -430,7 +432,7 @@
 
     /* Audio description, spoken by the visitor's own device voice */
     if (descUrl && 'speechSynthesis' in window) {
-      var dBtn = makeButton('Audio description', false);
+      var dBtn = makeButton(tr('audioDescription', 'Audio description'), false);
       dBtn.addEventListener('click', function () {
         state.descOn = !state.descOn;
         dBtn.setAttribute('aria-pressed', state.descOn ? 'true' : 'false');
@@ -451,14 +453,14 @@
       state.standardSrc = mediaEl.currentSrc || mediaEl.getAttribute('src') || '';
       var sourceEl = mediaEl.querySelector('source');
       if (sourceEl && sourceEl.getAttribute('src')) { state.standardSrc = sourceEl.getAttribute('src'); }
-      var sBtn = makeButton('Described version', false);
+      var sBtn = makeButton(tr('describedVersion', 'Described version'), false);
       sBtn.addEventListener('click', function () {
         var player = state.player;
         if (!player) { return; }
         var toDescribed = !state.describedOn;
         state.describedOn = toDescribed;
         sBtn.setAttribute('aria-pressed', toDescribed ? 'true' : 'false');
-        sBtn.textContent = toDescribed ? 'Standard version' : 'Described version';
+        sBtn.textContent = toDescribed ? tr('standardVersion', 'Standard version') : tr('describedVersion', 'Described version');
         var t = player.currentTime;
         var wasPlaying = !player.paused;
         var target = toDescribed ? describedUrl : state.standardSrc;
@@ -481,7 +483,7 @@
       card.className = 'wng-endcard';
       card.hidden = true;
       card.setAttribute('role', 'region');
-      card.setAttribute('aria-label', 'End of the media');
+      card.setAttribute('aria-label', tr('endOfMedia', 'End of the media'));
       var msg = document.createElement('p');
       msg.className = 'wng-endcard-text';
       msg.textContent = endcardText;
@@ -492,10 +494,10 @@
         var link = document.createElement('a');
         link.className = 'wng-tool wng-endcard-link';
         link.href = url;
-        link.textContent = label || 'Read more';
+        link.textContent = label || tr('readMore', 'Read more');
         card.appendChild(link);
       }
-      var again = makeButton('Watch again', false);
+      var again = makeButton(tr('watchAgain', 'Watch again'), false);
       again.removeAttribute('aria-pressed');
       again.addEventListener('click', function () {
         card.hidden = true;

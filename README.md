@@ -58,4 +58,4 @@ See [SECURITY.md](SECURITY.md). The plugin takes no input from site visitors: no
 
 ## Licence
 
-GPL-3.0-or-later, see [LICENSE](LICENSE). Plyr is MIT licensed and bundled in `assets/`.
+GPL-3.0-or-later, see [LICENSE](LICENSE). Plyr is MIT licensed and bundled in `assets/`; its full source is at https://github.com/sampotts/plyr

@@ -1,11 +1,10 @@
 === Mitro Player ===
 Contributors: williamnicholasgomes
-Tags: video, audio, player, youtube, vimeo, accessibility
+Tags: video, audio, accessibility, youtube, vimeo
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Tested up to: 6.9
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -54,7 +53,21 @@ Upload the plugin zip in Plugins, Add New, Upload Plugin, then activate. Use the
 [wng_player src="https://example.com/film.mp4" captions="https://example.com/captions.vtt" chapters="https://example.com/chapters.vtt" descriptions="https://example.com/descriptions.vtt" described="https://example.com/film-described.mp4"]
 [wng_player audio="https://example.com/poem.mp3" captions="https://example.com/poem.vtt" preset="Readings" resume="yes"]
 
+== External services ==
+
+Mitro Player itself sends no data anywhere: no tracking, no analytics, no accounts. Two things involve third parties, both under the reader's control:
+
+* YouTube and Vimeo films are shown behind a click-to-play facade. Nothing is loaded from YouTube or Vimeo until the reader presses play, except the film's thumbnail image, which is loaded from YouTube's image CDN (i.ytimg.com). After play is pressed, the film plays in the standard YouTube or Vimeo embedded player, under those services' own terms and privacy policies (YouTube: https://policies.google.com/privacy; Vimeo: https://vimeo.com/privacy).
+* Caption, transcript, chapter and description files are loaded from the addresses the site editor puts in the shortcode, normally the site's own media library.
+
+Playback positions and preferences (volume, speed, captions) are stored only in the visitor's own browser, on their own device, and are never transmitted.
+
+The bundled Plyr engine is MIT licensed; its full source is at https://github.com/sampotts/plyr
+
 == Changelog ==
+
+= 1.2.1 =
+* Submission build for the WordPress.org directory: every user-facing string is translation-ready under the mitro-player text domain (admin, shortcode and player controls alike), the contributor name and text domain are corrected, tag order and the external-services disclosure are in place.
 
 = 1.2.0 =
 * Built first for disabled people, and for children and young people with SEND: the descriptions, the settings page and the feature order now say so and mean it.

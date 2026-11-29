@@ -2,17 +2,24 @@
 /**
  * Plugin Name:       Mitro Player
  * Description:       A free, open source media player for video and audio: YouTube, Vimeo and self-hosted files, with chapters, captions, playlists, lazy facades, an interactive transcript and audio description. Built first for disabled people, and for children and young people with SEND: captions, transcripts and audio description are the point, not an extra.
- * Version:           1.2.0
+ * Version:           1.2.1
  * Author:            William Gomes
  * License:           GPL-3.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain:       mitro-player
+ * Domain Path:       /languages
+ * Requires at least: 6.0
+ * Requires PHP:      7.4
  */
 
 if (!defined('ABSPATH')) { exit; }
 
-define('WNG_PLAYER_VERSION', '1.2.0');
+define('WNG_PLAYER_VERSION', '1.2.1');
 define('WNG_PLAYER_URL', plugin_dir_url(__FILE__));
+
+add_action('init', function () {
+    load_plugin_textdomain('mitro-player', false, dirname(plugin_basename(__FILE__)) . '/languages');
+});
 
 /* ---------- Settings: accent colour, presets and default behaviour ---------- */
 
@@ -52,21 +59,21 @@ add_action('admin_menu', function () {
         $resume = get_option('wng_player_resume', '0');
         $presets = get_option('wng_player_presets', []);
         while (count($presets) < 3) { $presets[] = ['name' => '', 'accent' => '', 'ratio' => '16:9']; }
-        echo '<div class="wrap"><h1>Mitro Player</h1><p>Built first for disabled people, and for children and young people with SEND. Captions, transcripts and audio description are the point of this player, not an extra.</p><form method="post" action="options.php">';
+        echo '<div class="wrap"><h1>' . esc_html__('Mitro Player', 'mitro-player') . '</h1><p>' . esc_html__('Built first for disabled people, and for children and young people with SEND. Captions, transcripts and audio description are the point of this player, not an extra.', 'mitro-player') . '</p><form method="post" action="options.php">';
         settings_fields('wng_player');
-        echo '<table class="form-table"><tr><th scope="row">Accent colour</th><td><input type="text" name="wng_player_accent" value="' . esc_attr($accent) . '" class="regular-text" /><p class="description">Used for the progress bar, controls and facade play mark.</p></td></tr>';
-        echo '<tr><th scope="row">Default ratio</th><td><select name="wng_player_ratio">';
+        echo '<table class="form-table"><tr><th scope="row">' . esc_html__('Accent colour', 'mitro-player') . '</th><td><input type="text" name="wng_player_accent" value="' . esc_attr($accent) . '" class="regular-text" /><p class="description">' . esc_html__('Used for the progress bar, controls and facade play mark.', 'mitro-player') . '</p></td></tr>';
+        echo '<tr><th scope="row">' . esc_html__('Default ratio', 'mitro-player') . '</th><td><select name="wng_player_ratio">';
         foreach (['16:9', '4:3', '21:9', '1:1'] as $r) {
             echo '<option value="' . esc_attr($r) . '"' . selected($ratio, $r, false) . '>' . esc_html($r) . '</option>';
         }
         echo '</select></td></tr>';
-        echo '<tr><th scope="row">Resume playback</th><td><label><input type="checkbox" name="wng_player_resume" value="1"' . checked($resume, '1', false) . ' /> Remember where each visitor stopped, on their own device, and offer to carry on from there. Nothing is sent anywhere; the position is stored only in the visitor\'s browser.</label></td></tr></table>';
-        echo '<h2>Presets</h2><p>Name a look once and use it on any player with <code>preset="Name"</code>. Changing a preset here changes every player that uses it. A shortcode attribute always wins over the preset.</p>';
+        echo '<tr><th scope="row">' . esc_html__('Resume playback', 'mitro-player') . '</th><td><label><input type="checkbox" name="wng_player_resume" value="1"' . checked($resume, '1', false) . ' /> ' . esc_html__('Remember where each visitor stopped, on their own device, and offer to carry on from there. Nothing is sent anywhere; the position is stored only in the visitor\'s browser.', 'mitro-player') . '</label></td></tr></table>';
+        echo '<h2>' . esc_html__('Presets', 'mitro-player') . '</h2><p>' . wp_kses(__('Name a look once and use it on any player with <code>preset="Name"</code>. Changing a preset here changes every player that uses it. A shortcode attribute always wins over the preset.', 'mitro-player'), ['code' => []]) . '</p>';
         echo '<table class="form-table">';
         foreach ([0, 1, 2] as $i) {
             $p = $presets[$i];
-            echo '<tr><th scope="row">Preset ' . ($i + 1) . '</th><td>';
-            echo '<input type="text" name="wng_player_presets[' . $i . '][name]" value="' . esc_attr($p['name']) . '" placeholder="Name" /> ';
+            echo '<tr><th scope="row">' . esc_html(sprintf(__('Preset %d', 'mitro-player'), $i + 1)) . '</th><td>';
+            echo '<input type="text" name="wng_player_presets[' . $i . '][name]" value="' . esc_attr($p['name']) . '" placeholder="' . esc_attr__('Name', 'mitro-player') . '" /> ';
             echo '<input type="text" name="wng_player_presets[' . $i . '][accent]" value="' . esc_attr($p['accent']) . '" placeholder="#b5352a" /> ';
             echo '<select name="wng_player_presets[' . $i . '][ratio]">';
             foreach (['16:9', '4:3', '21:9', '1:1'] as $r) {
@@ -76,7 +83,7 @@ add_action('admin_menu', function () {
         }
         echo '</table>';
         submit_button();
-        echo '</form><h2>Usage</h2><p><code>[wng_player youtube="VIDEO_ID"]</code> &nbsp; <code>[wng_player vimeo="VIDEO_ID"]</code> &nbsp; <code>[wng_player src="https://.../film.mp4" poster="https://.../poster.jpg"]</code> &nbsp; <code>[wng_player audio="https://.../sample.mp3"]</code></p><p>Optional attributes: <code>captions="URL.vtt"</code>, <code>chapters="URL.vtt"</code>, <code>transcript="URL.vtt"</code> (an interactive transcript panel; the captions file is used when no transcript file is given), <code>descriptions="URL.vtt"</code> (audio description, spoken by the visitor\'s own device voice), <code>described="URL"</code> (a described version of the media file, offered as a switch), <code>playlist="id1,id2,id3"</code> (YouTube ids), <code>preset="Name"</code>, <code>accent="#b5352a"</code>, <code>ratio="16:9"</code>, <code>start="90"</code> (begin at that second), <code>resume="yes|no"</code>, <code>sticky="yes"</code> (keep a playing video in the corner while the reader scrolls), <code>preview="yes"</code> (a silent moving preview for self-hosted video, until the reader chooses to watch), <code>endcard_text="..."</code> with <code>endcard_url="..."</code> and <code>endcard_label="..."</code> (a calm closing panel with one link, shown when the media ends), <code>facade="yes|no"</code>, <code>title="..."</code>.</p></div>';
+        echo '</form><h2>' . esc_html__('Usage', 'mitro-player') . '</h2><p><code>[wng_player youtube="VIDEO_ID"]</code> &nbsp; <code>[wng_player vimeo="VIDEO_ID"]</code> &nbsp; <code>[wng_player src="https://.../film.mp4" poster="https://.../poster.jpg"]</code> &nbsp; <code>[wng_player audio="https://.../sample.mp3"]</code></p><p>' . wp_kses(__('Optional attributes: <code>captions="URL.vtt"</code>, <code>chapters="URL.vtt"</code>, <code>transcript="URL.vtt"</code> (an interactive transcript panel; the captions file is used when no transcript file is given), <code>descriptions="URL.vtt"</code> (audio description, spoken by the visitor\'s own device voice), <code>described="URL"</code> (a described version of the media file, offered as a switch), <code>playlist="id1,id2,id3"</code> (YouTube ids), <code>preset="Name"</code>, <code>accent="#b5352a"</code>, <code>ratio="16:9"</code>, <code>start="90"</code> (begin at that second), <code>resume="yes|no"</code>, <code>sticky="yes"</code> (keep a playing video in the corner while the reader scrolls), <code>preview="yes"</code> (a silent moving preview for self-hosted video, until the reader chooses to watch), <code>endcard_text="..."</code> with <code>endcard_url="..."</code> and <code>endcard_label="..."</code> (a calm closing panel with one link, shown when the media ends), <code>facade="yes|no"</code>, <code>title="..."</code>.', 'mitro-player'), ['code' => []]) . '</p></div>';
     });
 });
 
@@ -87,6 +94,23 @@ add_action('wp_enqueue_scripts', function () {
     wp_register_script('plyr', WNG_PLAYER_URL . 'assets/plyr.min.js', [], '3.7.8', true);
     wp_register_style('wng-player', WNG_PLAYER_URL . 'assets/wng-player.css', ['plyr'], WNG_PLAYER_VERSION);
     wp_register_script('wng-player', WNG_PLAYER_URL . 'assets/wng-player.js', ['plyr'], WNG_PLAYER_VERSION, true);
+    wp_localize_script('wng-player', 'MitroPlayerL10n', [
+        'tools'            => __('Accessibility tools', 'mitro-player'),
+        'transcript'       => __('Transcript', 'mitro-player'),
+        'chapters'         => __('Chapters', 'mitro-player'),
+        'audioDescription' => __('Audio description', 'mitro-player'),
+        'describedVersion' => __('Described version', 'mitro-player'),
+        'standardVersion'  => __('Standard version', 'mitro-player'),
+        'loadingTranscript' => __('Loading the transcript...', 'mitro-player'),
+        'transcriptFailed' => __('The transcript could not be loaded.', 'mitro-player'),
+        'chaptersFailed'   => __('The chapter list could not be loaded.', 'mitro-player'),
+        'follow'           => __('Follow the playing media', 'mitro-player'),
+        'close'            => __('Close', 'mitro-player'),
+        'closeFloating'    => __('Close the floating player', 'mitro-player'),
+        'endOfMedia'       => __('End of the media', 'mitro-player'),
+        'watchAgain'       => __('Watch again', 'mitro-player'),
+        'readMore'         => __('Read more', 'mitro-player'),
+    ]);
 });
 
 /* ---------- Shortcode ---------- */
@@ -163,10 +187,10 @@ function wng_player_render($atts) {
         $out .= '<audio class="wng-media" controls preload="metadata">';
         $out .= '<source src="' . esc_url($a['audio']) . '" type="audio/mpeg" />';
         if ($a['captions'] !== '') {
-            $out .= '<track kind="captions" label="English" srclang="en" src="' . esc_url($a['captions']) . '" />';
+            $out .= '<track kind="captions" label="' . esc_attr__('English', 'mitro-player') . '" srclang="en" src="' . esc_url($a['captions']) . '" />';
         }
         if ($a['descriptions'] !== '') {
-            $out .= '<track kind="descriptions" label="Audio description" srclang="en" src="' . esc_url($a['descriptions']) . '" />';
+            $out .= '<track kind="descriptions" label="' . esc_attr__('Audio description', 'mitro-player') . '" srclang="en" src="' . esc_url($a['descriptions']) . '" />';
         }
         $out .= '</audio>';
     } elseif ($a['youtube'] !== '' || $a['vimeo'] !== '') {
@@ -180,7 +204,7 @@ function wng_player_render($atts) {
         }
         if ($a['facade'] === 'yes' && $provider === 'youtube') {
             $thumb = $a['poster'] !== '' ? $a['poster'] : 'https://i.ytimg.com/vi/' . rawurlencode($first_id) . '/hqdefault.jpg';
-            $out .= '<button type="button" class="wng-facade" data-provider="youtube" data-id="' . esc_attr($first_id) . '" aria-label="Play video">';
+            $out .= '<button type="button" class="wng-facade" data-provider="youtube" data-id="' . esc_attr($first_id) . '" aria-label="' . esc_attr__('Play video', 'mitro-player') . '">';
             $out .= '<img src="' . esc_url($thumb) . '" alt="" loading="lazy" />';
             $out .= '<span class="wng-facade-play" aria-hidden="true"></span>';
             if ($a['title'] !== '') { $out .= '<span class="wng-facade-title">' . esc_html($a['title']) . '</span>'; }
@@ -192,7 +216,7 @@ function wng_player_render($atts) {
         if (count($ids) > 1) {
             $out .= '<div class="wng-playlist" role="list">';
             foreach ($ids as $i => $pid) {
-                $out .= '<button type="button" class="wng-playlist-item' . ($i === 0 ? ' is-active' : '') . '" data-provider="' . esc_attr($provider) . '" data-id="' . esc_attr($pid) . '">Part ' . ($i + 1) . '</button>';
+                $out .= '<button type="button" class="wng-playlist-item' . ($i === 0 ? ' is-active' : '') . '" data-provider="' . esc_attr($provider) . '" data-id="' . esc_attr($pid) . '">' . esc_html(sprintf(__('Part %d', 'mitro-player'), $i + 1)) . '</button>';
             }
             $out .= '</div>';
         }
@@ -200,13 +224,13 @@ function wng_player_render($atts) {
         $out .= '<video class="wng-media" controls playsinline preload="metadata"' . ($a['poster'] !== '' ? ' poster="' . esc_url($a['poster']) . '"' : '') . '>';
         $out .= '<source src="' . esc_url($a['src']) . '" type="video/mp4" />';
         if ($a['captions'] !== '') {
-            $out .= '<track kind="captions" label="English" srclang="en" src="' . esc_url($a['captions']) . '" default />';
+            $out .= '<track kind="captions" label="' . esc_attr__('English', 'mitro-player') . '" srclang="en" src="' . esc_url($a['captions']) . '" default />';
         }
         if ($a['chapters'] !== '') {
-            $out .= '<track kind="chapters" label="Chapters" srclang="en" src="' . esc_url($a['chapters']) . '" />';
+            $out .= '<track kind="chapters" label="' . esc_attr__('Chapters', 'mitro-player') . '" srclang="en" src="' . esc_url($a['chapters']) . '" />';
         }
         if ($a['descriptions'] !== '') {
-            $out .= '<track kind="descriptions" label="Audio description" srclang="en" src="' . esc_url($a['descriptions']) . '" />';
+            $out .= '<track kind="descriptions" label="' . esc_attr__('Audio description', 'mitro-player') . '" srclang="en" src="' . esc_url($a['descriptions']) . '" />';
         }
         $out .= '</video>';
     } else {
