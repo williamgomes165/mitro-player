@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       Mitro Player
- * Description:       A free, open source media player for video and audio: YouTube, Vimeo and self-hosted files, with chapters, captions, playlists, lazy facades and house styling. Built for williamnicholasgomes.com.
- * Version:           1.0.0
+ * Description:       A free, open source media player for video and audio: YouTube, Vimeo and self-hosted files, with chapters, captions, playlists, lazy facades, an interactive transcript and audio description. Built for williamnicholasgomes.com.
+ * Version:           1.1.0
  * Author:            William Gomes
  * License:           GPL-3.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) { exit; }
 
-define('WNG_PLAYER_VERSION', '1.0.0');
+define('WNG_PLAYER_VERSION', '1.1.0');
 define('WNG_PLAYER_URL', plugin_dir_url(__FILE__));
 
 /* ---------- Settings: accent colour and default behaviour ---------- */
@@ -39,7 +39,7 @@ add_action('admin_menu', function () {
         }
         echo '</select></td></tr></table>';
         submit_button();
-        echo '</form><h2>Usage</h2><p><code>[wng_player youtube="VIDEO_ID"]</code> &nbsp; <code>[wng_player vimeo="VIDEO_ID"]</code> &nbsp; <code>[wng_player src="https://.../film.mp4" poster="https://.../poster.jpg"]</code> &nbsp; <code>[wng_player audio="https://.../sample.mp3"]</code></p><p>Optional attributes: <code>captions="URL.vtt"</code>, <code>chapters="URL.vtt"</code>, <code>playlist="id1,id2,id3"</code> (YouTube ids), <code>facade="yes|no"</code>, <code>ratio="16:9"</code>, <code>title="..."</code>.</p></div>';
+        echo '</form><h2>Usage</h2><p><code>[wng_player youtube="VIDEO_ID"]</code> &nbsp; <code>[wng_player vimeo="VIDEO_ID"]</code> &nbsp; <code>[wng_player src="https://.../film.mp4" poster="https://.../poster.jpg"]</code> &nbsp; <code>[wng_player audio="https://.../sample.mp3"]</code></p><p>Optional attributes: <code>captions="URL.vtt"</code>, <code>chapters="URL.vtt"</code>, <code>transcript="URL.vtt"</code> (an interactive transcript panel; the captions file is used when no transcript file is given), <code>descriptions="URL.vtt"</code> (audio description, spoken by the visitor\'s own device voice), <code>described="URL"</code> (a described version of the media file, offered as a switch), <code>playlist="id1,id2,id3"</code> (YouTube ids), <code>facade="yes|no"</code>, <code>ratio="16:9"</code>, <code>title="..."</code>.</p></div>';
     });
 });
 
@@ -58,6 +58,7 @@ function wng_player_render($atts) {
     $a = shortcode_atts([
         'youtube'  => '', 'vimeo' => '', 'src' => '', 'audio' => '',
         'poster'   => '', 'captions' => '', 'chapters' => '',
+        'transcript' => '', 'descriptions' => '', 'described' => '',
         'playlist' => '', 'facade' => 'yes', 'ratio' => '', 'title' => '',
     ], $atts, 'wng_player');
 
@@ -84,13 +85,23 @@ function wng_player_render($atts) {
     $style  = '--plyr-color-main:' . esc_attr($accent) . ';--wng-accent:' . esc_attr($accent) . ';';
     $ratio_attr = esc_attr(str_replace(':', '/', $ratio));
 
-    $out = '<div class="wng-player" id="' . esc_attr($uid) . '" style="' . $style . '" data-ratio="' . $ratio_attr . '">';
+    $data = '';
+    if ($a['transcript'] !== '')   { $data .= ' data-transcript="' . esc_url($a['transcript']) . '"'; }
+    if ($a['descriptions'] !== '') { $data .= ' data-descriptions="' . esc_url($a['descriptions']) . '"'; }
+    if ($a['described'] !== '')    { $data .= ' data-described="' . esc_url($a['described']) . '"'; }
+    if ($a['captions'] !== '')     { $data .= ' data-captions-file="' . esc_url($a['captions']) . '"'; }
+    if ($a['chapters'] !== '')     { $data .= ' data-chapters-file="' . esc_url($a['chapters']) . '"'; }
+
+    $out = '<div class="wng-player" id="' . esc_attr($uid) . '" style="' . $style . '" data-ratio="' . $ratio_attr . '"' . $data . '">';
 
     if ($a['audio'] !== '') {
         $out .= '<audio class="wng-media" controls preload="metadata">';
         $out .= '<source src="' . esc_url($a['audio']) . '" type="audio/mpeg" />';
         if ($a['captions'] !== '') {
             $out .= '<track kind="captions" label="English" srclang="en" src="' . esc_url($a['captions']) . '" />';
+        }
+        if ($a['descriptions'] !== '') {
+            $out .= '<track kind="descriptions" label="Audio description" srclang="en" src="' . esc_url($a['descriptions']) . '" />';
         }
         $out .= '</audio>';
     } elseif ($a['youtube'] !== '' || $a['vimeo'] !== '') {
@@ -128,6 +139,9 @@ function wng_player_render($atts) {
         }
         if ($a['chapters'] !== '') {
             $out .= '<track kind="chapters" label="Chapters" srclang="en" src="' . esc_url($a['chapters']) . '" />';
+        }
+        if ($a['descriptions'] !== '') {
+            $out .= '<track kind="descriptions" label="Audio description" srclang="en" src="' . esc_url($a['descriptions']) . '" />';
         }
         $out .= '</video>';
     } else {

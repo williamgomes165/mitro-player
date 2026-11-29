@@ -16,7 +16,12 @@ Mitro Player gives a WordPress site a single, consistent player for:
 
 ## Accessibility
 
-The player is fully keyboard operable and works with screen readers, through the Plyr engine. Accessibility is designed in from the start, not added later: captions, full keyboard access and screen reader support, so disabled people are never an afterthought.
+Accessibility is designed in from the start, not added later, so disabled people are never an afterthought:
+
+- **Interactive transcript.** Built from the captions file (or a dedicated transcript file): each line highlights as the media plays, and selecting a line plays the media from that moment. For a poetry reading or an audiobook sample, a reader can read along, or read instead. For YouTube and Vimeo embeds, supply your own transcript or captions file and the panel works with the embedded player too.
+- **Audio description, two ways.** A descriptions file (WebVTT) spoken aloud by the visitor's own device voice, no server and no account involved; and a described version of the media file, offered as a switch for self-hosted media.
+- **Chapter list.** A clickable list beside the player, with the current chapter marked as it plays.
+- **Keyboard and screen readers.** Full keyboard operation and screen reader support through the Plyr engine, with clear visible focus on every control the plugin adds, and captions on every media type.
 
 ## Usage
 
@@ -28,7 +33,10 @@ Upload the plugin zip in Plugins > Add New > Upload Plugin, then activate. Short
 [wng_player src="https://example.com/film.mp4" poster="https://example.com/poster.jpg" captions="https://example.com/captions.vtt"]
 [wng_player audio="https://example.com/sample.mp3"]
 [wng_player youtube="ID1" playlist="ID2,ID3"]
+[wng_player src="https://example.com/film.mp4" captions="https://example.com/captions.vtt" chapters="https://example.com/chapters.vtt" descriptions="https://example.com/descriptions.vtt" described="https://example.com/film-described.mp4"]
 ```
+
+An example captions file that doubles as a transcript lives in `examples/demo-captions.vtt`, written for the short CC0 sample film at MDN (interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4), so the transcript panel can be tried in seconds.
 
 ## Security
 

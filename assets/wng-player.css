@@ -23,3 +23,32 @@
 }
 .wng-player .wng-playlist-item.is-active { background: var(--wng-accent, #b5352a); color: #fff; }
 .wng-player audio.wng-media { width: 100%; }
+
+/* Accessibility tools (1.1.0): transcript, chapters, audio description, described version */
+.wng-player .wng-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.wng-player .wng-tool {
+  padding: 7px 14px; border: 1px solid var(--wng-accent, #b5352a); background: transparent;
+  color: inherit; cursor: pointer; font-size: 14px; letter-spacing: .04em;
+}
+.wng-player .wng-tool[aria-pressed="true"] { background: var(--wng-accent, #b5352a); color: #fff; }
+.wng-player .wng-tool:focus-visible, .wng-player .wng-tline:focus-visible,
+.wng-player .wng-facade:focus-visible, .wng-player .wng-playlist-item:focus-visible {
+  outline: 3px solid var(--wng-accent, #b5352a); outline-offset: 2px;
+}
+.wng-player .wng-transcript, .wng-player .wng-chapters {
+  margin-top: 10px; border: 1px solid rgba(0,0,0,.18); background: rgba(0,0,0,.02);
+  max-height: 320px; overflow-y: auto; padding: 6px;
+}
+.wng-player .wng-tline {
+  display: block; width: 100%; text-align: left; padding: 7px 10px; border: 0; background: transparent;
+  color: inherit; cursor: pointer; font-size: 15px; line-height: 1.45;
+  border-left: 3px solid transparent;
+}
+.wng-player .wng-tline:hover { background: rgba(0,0,0,.05); }
+.wng-player .wng-tline.is-active {
+  border-left-color: var(--wng-accent, #b5352a); background: rgba(0,0,0,.06); font-weight: 600;
+}
+.wng-player .wng-ttime { font-variant-numeric: tabular-nums; opacity: .65; font-size: 13px; margin-right: 4px; }
+.wng-player .wng-follow { display: block; padding: 8px 10px 4px; font-size: 14px; cursor: pointer; }
+.wng-player .wng-note { padding: 8px 10px; font-size: 14px; opacity: .75; }
+.wng-player .plyr__captions { font-size: 1.05em; }
