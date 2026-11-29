@@ -2,13 +2,13 @@
 Contributors: williamnicholasgomes
 Tags: video, audio, accessibility, youtube, vimeo
 Requires at least: 6.0
-Tested up to: 6.9
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-A free, open source media player for video and audio, built first for disabled people, and for children and young people with SEND. Captions, transcripts and audio description are the point, not an extra.
+Free, open source media player built first for disabled people, and for children and young people with SEND: captions, transcripts, audio description.
 
 == Description ==
 
@@ -65,6 +65,9 @@ Playback positions and preferences (volume, speed, captions) are stored only in 
 The bundled Plyr engine is MIT licensed; its full source is at https://github.com/sampotts/plyr
 
 == Changelog ==
+
+= 1.2.2 =
+* Review-proofing: translators comments added, preset index output escaped, tested-up-to brought current, the short description trimmed to the directory limit, and the start-time and resume restore made resilient. No reader-facing change.
 
 = 1.2.1 =
 * Submission build for the WordPress.org directory: every user-facing string is translation-ready under the mitro-player text domain (admin, shortcode and player controls alike), the contributor name and text domain are corrected, tag order and the external-services disclosure are in place.

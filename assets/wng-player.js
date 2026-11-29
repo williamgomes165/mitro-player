@@ -158,10 +158,18 @@
         var saved = readPos(state);
         if (saved > 3 && (!player.duration || saved < player.duration - 5)) { target = saved; }
       }
-      if (target !== null) { try { player.currentTime = target; } catch (e) {} }
+      if (target === null) { return; }
+      var apply = function () { try { player.currentTime = target; } catch (e) {} };
+      apply();
+      /* Some browsers drop a seek requested before the media is fully ready;
+         check once shortly afterwards and apply it again if it did not land. */
+      setTimeout(function () {
+        if (player.currentTime < target - 0.5) { apply(); }
+      }, 450);
     };
     player.on('ready', restore);
     player.on('loadedmetadata', restore);
+    player.on('canplay', restore);
 
     player.on('timeupdate', function () {
       onTick(root, state);

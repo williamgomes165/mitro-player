@@ -2,24 +2,19 @@
 /**
  * Plugin Name:       Mitro Player
  * Description:       A free, open source media player for video and audio: YouTube, Vimeo and self-hosted files, with chapters, captions, playlists, lazy facades, an interactive transcript and audio description. Built first for disabled people, and for children and young people with SEND: captions, transcripts and audio description are the point, not an extra.
- * Version:           1.2.1
+ * Version:           1.2.2
  * Author:            William Gomes
  * License:           GPL-3.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain:       mitro-player
- * Domain Path:       /languages
  * Requires at least: 6.0
  * Requires PHP:      7.4
  */
 
 if (!defined('ABSPATH')) { exit; }
 
-define('WNG_PLAYER_VERSION', '1.2.1');
+define('WNG_PLAYER_VERSION', '1.2.2');
 define('WNG_PLAYER_URL', plugin_dir_url(__FILE__));
-
-add_action('init', function () {
-    load_plugin_textdomain('mitro-player', false, dirname(plugin_basename(__FILE__)) . '/languages');
-});
 
 /* ---------- Settings: accent colour, presets and default behaviour ---------- */
 
@@ -72,10 +67,11 @@ add_action('admin_menu', function () {
         echo '<table class="form-table">';
         foreach ([0, 1, 2] as $i) {
             $p = $presets[$i];
+            /* translators: %d is the preset number, 1 to 3. */
             echo '<tr><th scope="row">' . esc_html(sprintf(__('Preset %d', 'mitro-player'), $i + 1)) . '</th><td>';
-            echo '<input type="text" name="wng_player_presets[' . $i . '][name]" value="' . esc_attr($p['name']) . '" placeholder="' . esc_attr__('Name', 'mitro-player') . '" /> ';
-            echo '<input type="text" name="wng_player_presets[' . $i . '][accent]" value="' . esc_attr($p['accent']) . '" placeholder="#b5352a" /> ';
-            echo '<select name="wng_player_presets[' . $i . '][ratio]">';
+            echo '<input type="text" name="wng_player_presets[' . (int) $i . '][name]" value="' . esc_attr($p['name']) . '" placeholder="' . esc_attr__('Name', 'mitro-player') . '" /> ';
+            echo '<input type="text" name="wng_player_presets[' . (int) $i . '][accent]" value="' . esc_attr($p['accent']) . '" placeholder="#b5352a" /> ';
+            echo '<select name="wng_player_presets[' . (int) $i . '][ratio]">';
             foreach (['16:9', '4:3', '21:9', '1:1'] as $r) {
                 echo '<option value="' . esc_attr($r) . '"' . selected($p['ratio'], $r, false) . '>' . esc_html($r) . '</option>';
             }
@@ -216,6 +212,7 @@ function wng_player_render($atts) {
         if (count($ids) > 1) {
             $out .= '<div class="wng-playlist" role="list">';
             foreach ($ids as $i => $pid) {
+                /* translators: %d is the part number in a playlist of media parts. */
                 $out .= '<button type="button" class="wng-playlist-item' . ($i === 0 ? ' is-active' : '') . '" data-provider="' . esc_attr($provider) . '" data-id="' . esc_attr($pid) . '">' . esc_html(sprintf(__('Part %d', 'mitro-player'), $i + 1)) . '</button>';
             }
             $out .= '</div>';
