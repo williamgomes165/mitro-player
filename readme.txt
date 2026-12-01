@@ -4,7 +4,7 @@ Tags: video, audio, accessibility, youtube, vimeo
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -12,7 +12,7 @@ Free, open source media player built first for disabled people, and for children
 
 == Description ==
 
-Mitro Player is built first for disabled people, and for children and young people with SEND. That is not a slogan added afterwards; it is the order the features were built in. A deaf reader gets captions and a full transcript that follows the media. A blind reader gets audio description. A reader who finds sound hard to follow, or who reads more easily than they listen, can read along with a poem or a story instead of only hearing it. A reader who cannot use a mouse gets full keyboard control with focus they can see. A reader who needs to stop, rest and come back finds the player remembering where they left off, on their own device, with nothing about them sent anywhere. Nothing plays with sound until the reader chooses it.
+Mitro Player is built first for disabled people, and for children and young people with SEND. That is not a slogan added afterwards; it is the order the features were built in. A deaf reader gets captions and a full transcript that follows the media. A blind reader gets audio description. A reader who finds sound hard to follow, or who reads more easily than they listen, can read along with a poem or a story instead of only hearing it. A reader who cannot use a mouse gets full keyboard control with focus they can see. A reader who needs to stop, rest and come back finds the player remembering where they left off, on their own device, with nothing about them sent anywhere by the player itself. Nothing plays with sound until the reader chooses it.
 
 Mitro Player gives a WordPress site a single, consistent player for:
 
@@ -34,7 +34,7 @@ For YouTube and Vimeo embeds, supply a transcript or captions file of your own (
 New in 1.2.0, each piece designed to be calm and reader-led:
 
 * Presets: name a look once in Settings and apply it to any player with preset="Name"; changing the preset changes every player that uses it.
-* Resume: the player can remember where a visitor stopped and carry on from there. The position is stored only in the visitor's own browser. Mitro Player collects nothing, tracks nobody and phones nothing home.
+* Resume: the player can remember where a visitor stopped and carry on from there. The position is stored only in the visitor's own browser. Mitro Player itself collects nothing, tracks nobody and phones nothing home.
 * A sticky player that keeps a playing video in the corner while a reader scrolls, with a clear way to close it.
 * A silent moving preview for self-hosted video, which never plays sound until the reader chooses to watch, and which stands still for readers who prefer reduced motion.
 * Start times (start="90"), so a link can begin a reading at the exact poem or chapter.
@@ -65,6 +65,10 @@ Playback positions and preferences (volume, speed, captions) are stored only in 
 The bundled Plyr engine is MIT licensed; its full source is at https://github.com/sampotts/plyr
 
 == Changelog ==
+
+= 1.2.3 =
+* The bundled Plyr library is updated from 3.7.8 to 3.8.5, the current stable release.
+* The readme's privacy wording is made exact: the player itself collects nothing, tracks nobody and phones nothing home, and the description now says so in the same terms as the External services section, which discloses the YouTube thumbnail loaded before play.
 
 = 1.2.2 =
 * Review-proofing: translators comments added, preset index output escaped, tested-up-to brought current, the short description trimmed to the directory limit, and the start-time and resume restore made resilient. No reader-facing change.

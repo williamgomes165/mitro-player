@@ -6,9 +6,9 @@ By William Nicholas Gomes. Licensed GPL-3.0-or-later.
 
 ## Built first for disabled people, and for children and young people with SEND
 
-That is not a slogan added afterwards; it is the order the features were built in. A deaf reader gets captions and a full transcript that follows the media. A blind reader gets audio description. A reader who finds sound hard to follow, or who reads more easily than they listen, can read along with a poem or a story instead of only hearing it. A reader who cannot use a mouse gets full keyboard control with focus they can see. A reader who needs to stop, rest and come back finds the player remembering where they left off, on their own device, with nothing about them sent anywhere. Nothing plays with sound until the reader chooses it.
+That is not a slogan added afterwards; it is the order the features were built in. A deaf reader gets captions and a full transcript that follows the media. A blind reader gets audio description. A reader who finds sound hard to follow, or who reads more easily than they listen, can read along with a poem or a story instead of only hearing it. A reader who cannot use a mouse gets full keyboard control with focus they can see. A reader who needs to stop, rest and come back finds the player remembering where they left off, on their own device, with nothing about them sent anywhere by the player itself. Nothing plays with sound until the reader chooses it.
 
-Mitro Player collects nothing, tracks nobody and phones nothing home. There are no forms inside the player, no email capture, no viewer analytics. It is a player, given freely.
+Mitro Player itself collects nothing, tracks nobody and phones nothing home. There are no forms inside the player, no email capture, no viewer analytics. It is a player, given freely.
 
 ## What it does
 

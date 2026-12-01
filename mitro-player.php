@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Mitro Player
  * Description:       A free, open source media player for video and audio: YouTube, Vimeo and self-hosted files, with chapters, captions, playlists, lazy facades, an interactive transcript and audio description. Built first for disabled people, and for children and young people with SEND: captions, transcripts and audio description are the point, not an extra.
- * Version:           1.2.2
+ * Version:           1.2.3
  * Author:            William Gomes
  * License:           GPL-3.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
@@ -13,7 +13,7 @@
 
 if (!defined('ABSPATH')) { exit; }
 
-define('WNG_PLAYER_VERSION', '1.2.2');
+define('WNG_PLAYER_VERSION', '1.2.3');
 define('WNG_PLAYER_URL', plugin_dir_url(__FILE__));
 
 /* ---------- Settings: accent colour, presets and default behaviour ---------- */
@@ -86,8 +86,8 @@ add_action('admin_menu', function () {
 /* ---------- Assets (registered once, enqueued by the shortcode) ---------- */
 
 add_action('wp_enqueue_scripts', function () {
-    wp_register_style('plyr', WNG_PLAYER_URL . 'assets/plyr.css', [], '3.7.8');
-    wp_register_script('plyr', WNG_PLAYER_URL . 'assets/plyr.min.js', [], '3.7.8', true);
+    wp_register_style('plyr', WNG_PLAYER_URL . 'assets/plyr.css', [], '3.8.5');
+    wp_register_script('plyr', WNG_PLAYER_URL . 'assets/plyr.min.js', [], '3.8.5', true);
     wp_register_style('wng-player', WNG_PLAYER_URL . 'assets/wng-player.css', ['plyr'], WNG_PLAYER_VERSION);
     wp_register_script('wng-player', WNG_PLAYER_URL . 'assets/wng-player.js', ['plyr'], WNG_PLAYER_VERSION, true);
     wp_localize_script('wng-player', 'MitroPlayerL10n', [
